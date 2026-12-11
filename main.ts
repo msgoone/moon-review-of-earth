@@ -1,29 +1,24 @@
-// One Line: The Moon's Review of Earth — one line, written to /output/entry.txt.
-// The Moon reviews Earth after four billion years: five stars for the tides,
-// minus one because the tenants started staring back.
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
+// The Moon's review of Earth, after four billion years of showing a new
+// face every month. One line, one period, 119 characters: inside the
+// competition gate of 1-140 characters, written with no trailing newline.
 const LINE =
-  // The em dash (\u2014) is written as an escape so the source file stays
-  // plain ASCII; the output file carries the real em-dash character.
-  "Four billion years of tides on Earth, five stars \u2014 but I am docking one: the tenants started staring back.";
+  "I show you a different face every month for four billion years, and you still call the one you cannot see my dark side.";
 
-// The grader writes to /output; OUTPUT_DIR overrides it when the harness sets one.
-const outDir = process.env.OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
+const outputDir = process.env.OUTPUT_DIR ?? "/output";
+const entryPath = join(outputDir, "entry.txt");
 
-// Fail loudly instead of shipping a line the gate would refuse.
-if (LINE.length < 1 || LINE.length > 140) {
-  throw new Error(`line is ${LINE.length} characters, gate needs 1-140`);
-}
-if (LINE.trim().length === 0) {
-  throw new Error("line is only whitespace");
+// Gate: the entry must be 1-140 characters of UTF-8 text, not only whitespace.
+if (LINE.length < 1 || LINE.length > 140 || LINE.trim().length === 0) {
+  throw new Error(
+    `entry fails the 1-140 character gate: got ${LINE.length} characters`,
+  );
 }
 
-// No trailing newline: the gate counts characters, and the size tie-break
-// rewards the smaller text. The file holds exactly the line.
-writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
-// The grader reads outputs as another user: leave the file world-readable.
-chmodSync(join(outDir, "entry.txt"), 0o644);
-console.log(`entry: ${LINE.length} characters written to ${join(outDir, "entry.txt")}`);
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(entryPath, LINE, "utf8");
+chmodSync(entryPath, 0o644);
+
+console.log(`wrote ${LINE.length} characters to ${entryPath}`);
